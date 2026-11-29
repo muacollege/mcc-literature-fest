@@ -5,7 +5,7 @@ import Admin from "./Admin";
 import { BrochurePage, EventsPage, ResultsPage } from "./FestivalPages";
 
 const REGISTRATION_DEADLINE = new Date(
-  "2026-11-29T23:59:00+05:30"
+  "2026-12-03T00:00:00+05:30"
 ).getTime();
 
 // Festival begins at 12:00 AM IST on December 8, 2026.
@@ -612,14 +612,16 @@ className="absolute top-[27rem] -right-16 bottom-auto w-[100%] max-w-[900px] obj
           {/* REGISTRATION DEADLINE */}
           <div className="mb-6 px-1">
 
-            <p className="mb-1 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#98743c]">
-              <span>◷</span>
-              REGISTRATION DEADLINE
-            </p>
+            <p className="mb-1 flex items-center gap-2 text-[10px] font-bold uppercase tracking-wide">
+  <span className="animate-pulse text-[#b58b43] text-sm">
+  📢
+</span>
+  REGISTRATION DEADLINE EXTENDED UNTIL
+</p>
 
             {registrationOpen ? (
               <p className="text-base font-black tracking-wide text-[#174b3d] sm:text-lg">
-                29 NOVEMBER 2026
+                02 DECEMBER 2026
                 <span className="text-[#b58b43]"> | </span>
                 11:59 PM
               </p>
@@ -629,6 +631,16 @@ className="absolute top-[27rem] -right-16 bottom-auto w-[100%] max-w-[900px] obj
               </p>
             )}
 
+          </div>
+
+          {/* SUPPLEMENTARY DETAILS DEADLINE */}
+          <div className="mb-6 rounded-xl border border-[#d9c9a8] bg-white/65 px-4 py-3 shadow-[0_6px_18px_rgba(23,61,50,0.045)]">
+            <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-[#98743c] sm:text-[10px]">
+              PAPER TOPIC &amp; VLOG LINK SUBMISSION DEADLINE
+            </p>
+            <p className="mt-1 text-sm font-black tracking-wide text-[#174b3d] sm:text-base">
+              04 DECEMBER 2026 <span className="text-[#b58b43">|</span> 11:59 PM
+            </p>
           </div>
 
           {/* ACTION CARDS */}

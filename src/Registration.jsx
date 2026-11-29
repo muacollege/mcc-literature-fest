@@ -25,7 +25,8 @@ const COURSES = [
   "Preliminary Arabic",
   "Other",
 ];
-const DEADLINE = new Date("2026-11-29T23:59:00+05:30");
+const DEADLINE = new Date("2026-12-03T00:00:00+05:30");
+const SUPPLEMENTARY_DEADLINE = new Date("2026-12-05T00:00:00+05:30");
 const DECLARATIONS = [
   { key: "regularStudent", text: "I declare that I am a regular student of a recognized State/Central University, Government, Aided, or Affiliated College in India." },
   { key: "proofAvailable", text: "I agree to produce my College ID Card or Bonafide Certificate as proof of student status, if required." },
@@ -46,6 +47,7 @@ export default function Registration() {
   const [mode, setMode] = useState("signup");
   const [showPassword, setShowPassword] = useState(false);
   const [registered, setRegistered] = useState(false);
+  const [editProfileMode, setEditProfileMode] = useState(false);
   const [registrationId, setRegistrationId] = useState("");
   const [account, setAccount] = useState({ name: "", mobile: "", email: "", password: "" });
   const [profile, setProfile] = useState(EMPTY_PROFILE);
@@ -69,6 +71,12 @@ export default function Registration() {
           const data = snapshot.data();
           setProfile((previous) => ({
             ...previous, ...data,
+            course: data.courseOption || data.course || "",
+            otherCourse: data.courseOption === "Other" ? (data.course || "") : "",
+            teamName: data.quizTeam?.teamName || "",
+            member2Name: data.quizTeam?.member2Name || "",
+            member2Mobile: data.quizTeam?.member2Mobile || "",
+            member2UniqueId: data.quizTeam?.member2UniqueId || "",
             declarations: { ...EMPTY_PROFILE.declarations, ...(data.declarations || {}) },
             events: data.events || [],
           }));
@@ -262,10 +270,45 @@ const resetPassword = async () => {
     }
   };
 
+  const saveProfileChanges = async (e) => {
+    e.preventDefault();
+    setMessage("");
+    if (!user || !registered) return;
+    if (Date.now() >= DEADLINE.getTime()) {
+      setMessage("The profile and event selection editing deadline has passed.");
+      return;
+    }
+    const courseValue = profile.course === "Other" ? profile.otherCourse.trim() : profile.course.trim();
+    const required = [profile.name, profile.mobile, profile.college, profile.university, profile.department, profile.course, courseValue, profile.year];
+    if (required.some((value) => !String(value || "").trim())) { setMessage("Please complete all required profile fields."); return; }
+    if (!/^[6-9]\d{9}$/.test(profile.mobile.trim())) { setMessage("Enter a valid 10-digit WhatsApp mobile number."); return; }
+    if (!profile.events.length || individualCount > 2) { setMessage("Select at least one event and no more than two individual events."); return; }
+    if (quizSelected && (!profile.teamName.trim() || !profile.member2Name.trim() || !/^[6-9]\d{9}$/.test(profile.member2Mobile.trim()))) {
+      setMessage("Please complete the Quiz team name and second member details."); return;
+    }
+    setLoading(true);
+    try {
+      await updateDoc(doc(db, "registrations", user.uid), {
+        name: profile.name.trim(), mobile: profile.mobile.trim(),
+        college: profile.college.trim(), university: profile.university.trim(),
+        department: profile.department.trim(), course: courseValue,
+        courseOption: profile.course, year: profile.year, events: profile.events,
+        quizTeam: quizSelected ? { teamName: profile.teamName.trim(), member2Name: profile.member2Name.trim(), member2Mobile: profile.member2Mobile.trim(), member2UniqueId: (profile.member2UniqueId || "").trim() } : null,
+      });
+      setEditProfileMode(false);
+      setMessage("Your profile and event selections have been updated successfully.");
+    } catch (error) { setMessage("Could not update your profile. " + (error?.message || "Please try again.")); }
+    finally { setLoading(false); }
+  };
+
   const saveEventDetails = async (e) => {
     e.preventDefault();
     setMessage("");
     if (!user || !registered) return;
+    if (Date.now() >= SUPPLEMENTARY_DEADLINE.getTime()) {
+      setMessage("The supplementary details deadline has passed. Paper topics and Vlog links can no longer be changed.");
+      return;
+    }
 
     const updates = {};
     if (paperSelected) {
@@ -274,7 +317,7 @@ const resetPassword = async () => {
         setMessage("Please enter a valid Paper Presentation topic.");
         return;
       }
-      if (topic) updates.paperTopic = topic;
+      updates.paperTopic = topic;
     }
     if (vlogSelected) {
       const link = (profile.vlogLink || "").trim();
@@ -286,12 +329,12 @@ const resetPassword = async () => {
           setMessage("Please enter a valid Vlog URL beginning with https://.");
           return;
         }
-        updates.vlogLink = link;
       }
+      updates.vlogLink = link;
     }
 
-    if (!Object.keys(updates).length) {
-      setMessage("Please enter at least one event detail before saving.");
+    if (!paperSelected && !vlogSelected) {
+      setMessage("Your registration does not include Paper Presentation or Vlog-Making.");
       return;
     }
 
@@ -500,12 +543,37 @@ const resetPassword = async () => {
               <p className="mt-2 break-all rounded-2xl border border-[#e8ddc7] bg-[#faf7ef] px-4 py-5 text-center text-xl font-black tracking-wider text-[#173d32] sm:text-2xl">{registrationId}</p>
               <p className="mt-3 text-center text-xs leading-5 text-[#756b59]">Keep this ID for future reference. You can add the pending Paper Presentation topic or Vlog link below.</p>
 
+              <div className="mt-7 rounded-2xl border border-[#e6ddcc] bg-[#fffefa] p-4 sm:p-6">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="text-[9px] font-black tracking-[0.2em] text-[#98743c]">PROFILE &amp; EVENT SELECTION</p>
+                    <h3 className="mt-1 text-lg font-black text-[#173d32]">Update Your Registration</h3>
+                    <p className="mt-1 text-xs leading-5 text-[#756b59]">Changes are allowed until 02 December 2026, 11:59 PM IST. Email, password and Registration ID cannot be changed.</p>
+                  </div>
+                  {!editProfileMode && Date.now() < DEADLINE.getTime() && <button type="button" onClick={() => setEditProfileMode(true)} className="rounded-xl border border-[#b58b43] px-4 py-2.5 text-xs font-bold text-[#173d32]">Edit Profile &amp; Events</button>}
+                </div>
+                {Date.now() >= DEADLINE.getTime() && <p className="mt-3 rounded-lg bg-[#f8eeee] px-3 py-2 text-xs font-semibold text-[#9c321b]">Profile and event editing is closed.</p>}
+                {editProfileMode && Date.now() < DEADLINE.getTime() && (
+                  <form onSubmit={saveProfileChanges} className="mt-5 space-y-5">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      {[['name','Full Name'],['mobile','WhatsApp Mobile Number'],['college','College Name'],['university','University'],['department','Department']].map(([field,label]) => <div key={field}><label className={labelClass}>{label}</label><input className={inputClass} value={profile[field] || ''} onChange={(e) => updateProfile(field, field === 'mobile' ? e.target.value.replace(/\D/g,'').slice(0,10) : e.target.value)} required /></div>)}
+                      <div><label className={labelClass}>Course / Programme</label><select className={inputClass} value={profile.course || ''} onChange={(e) => setProfile((old) => ({...old, course:e.target.value, otherCourse:e.target.value === 'Other' ? old.otherCourse : ''}))} required><option value="">Select Course / Programme</option>{COURSES.map((course) => <option key={course} value={course}>{course}</option>)}</select></div>
+                      {profile.course === 'Other' && <div><label className={labelClass}>Enter Course / Programme</label><input className={inputClass} value={profile.otherCourse || ''} onChange={(e) => updateProfile('otherCourse',e.target.value)} required /></div>}
+                      <div><label className={labelClass}>Year of Study</label><select className={inputClass} value={profile.year || ''} onChange={(e) => updateProfile('year',e.target.value)} required><option value="">Select year</option>{['First Year','Second Year','Third Year','Fourth Year','Postgraduate'].map((year)=><option key={year}>{year}</option>)}</select></div>
+                    </div>
+                    <div><label className={labelClass}>Event Selection (maximum two individual events; Quiz may be added)</label><div className="grid grid-cols-1 gap-2 sm:grid-cols-2">{EVENTS.map((event) => <label key={event} className="flex items-center gap-2 rounded-xl border border-[#e8e0d2] bg-[#fdfcf8] p-3 text-xs font-semibold text-[#40584d]"><input type="checkbox" className="accent-[#173d32]" checked={profile.events.includes(event)} onChange={() => toggleEvent(event)} />{event}</label>)}</div></div>
+                    {quizSelected && <div className="grid grid-cols-1 gap-4 sm:grid-cols-2"><div><label className={labelClass}>Quiz Team Name</label><input className={inputClass} value={profile.teamName || ''} onChange={(e)=>updateProfile('teamName',e.target.value)} required /></div><div><label className={labelClass}>Second Member Name</label><input className={inputClass} value={profile.member2Name || ''} onChange={(e)=>updateProfile('member2Name',e.target.value)} required /></div><div><label className={labelClass}>Second Member Mobile</label><input className={inputClass} value={profile.member2Mobile || ''} onChange={(e)=>updateProfile('member2Mobile',e.target.value.replace(/\D/g,'').slice(0,10))} required /></div><div><label className={labelClass}>Second Member Unique ID (optional)</label><input className={inputClass} value={profile.member2UniqueId || ''} onChange={(e)=>updateProfile('member2UniqueId',e.target.value)} /></div></div>}
+                    <div className="flex flex-col gap-2 sm:flex-row"><button type="submit" disabled={loading} className="flex-1 rounded-xl bg-gradient-to-r from-[#173d32] to-[#205747] px-5 py-3 text-sm font-extrabold text-white disabled:opacity-50">{loading ? 'Saving...' : 'Save Profile & Event Changes'}</button><button type="button" onClick={() => {setEditProfileMode(false); setMessage('');}} className="rounded-xl border border-[#d8c9ad] px-5 py-3 text-sm font-bold text-[#806d50]">Cancel</button></div>
+                  </form>
+                )}
+              </div>
+
               {(paperSelected || vlogSelected) && (
                 <form onSubmit={saveEventDetails} className="mt-7 space-y-5 rounded-2xl border border-[#e6ddcc] bg-[#fffefa] p-4 sm:p-6">
                   <div>
                     <p className="text-[9px] font-black tracking-[0.22em] text-[#98743c]">EVENT DETAILS</p>
                     <h3 className="mt-1 text-lg font-black text-[#173d32]">Complete Your Event Information</h3>
-                    <p className="mt-1 text-xs leading-5 text-[#756b59]">Only details for events you originally selected can be added here.</p>
+                    <p className="mt-1 text-xs leading-5 text-[#756b59]">Paper Presentation Topic and Vlog Link can be added or updated until 04 December 2026, 11:59 PM IST.</p>
                   </div>
                   <div className="flex items-start gap-2.5 rounded-xl border border-[#d8e5dc] bg-[#f0f6f1] px-3 py-3 text-[#315b49]">
                     <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#8eaa98] text-[11px] font-black text-[#245846]">i</span>
@@ -516,17 +584,17 @@ const resetPassword = async () => {
                   {paperSelected && (
                     <div>
                       <label className={labelClass}>Paper Presentation Topic</label>
-                      <textarea className={inputClass} rows={3} value={profile.paperTopic || ""} onChange={(e) => updateProfile("paperTopic", e.target.value)} placeholder="Enter your paper presentation topic" />
+                      <textarea className={inputClass} rows={3} value={profile.paperTopic || ""} onChange={(e) => updateProfile("paperTopic", e.target.value)} placeholder="Enter your paper presentation topic" disabled={Date.now() >= SUPPLEMENTARY_DEADLINE.getTime()} />
                     </div>
                   )}
                   {vlogSelected && (
                     <div>
                       <label className={labelClass}>Vlog Link</label>
-                      <input className={inputClass} type="url" value={profile.vlogLink || ""} onChange={(e) => updateProfile("vlogLink", e.target.value)} placeholder="https://..." />
+                      <input className={inputClass} type="url" value={profile.vlogLink || ""} onChange={(e) => updateProfile("vlogLink", e.target.value)} placeholder="https://..." disabled={Date.now() >= SUPPLEMENTARY_DEADLINE.getTime()} />
                     </div>
                   )}
-                  <button type="submit" disabled={loading} className="w-full rounded-xl bg-gradient-to-r from-[#173d32] to-[#205747] px-5 py-3.5 text-sm font-extrabold text-white shadow-lg transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50">
-                    {loading ? "Saving..." : "Save Event Details"}
+                  <button type="submit" disabled={loading || Date.now() >= SUPPLEMENTARY_DEADLINE.getTime()} className="w-full rounded-xl bg-gradient-to-r from-[#173d32] to-[#205747] px-5 py-3.5 text-sm font-extrabold text-white shadow-lg transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50">
+                    {Date.now() >= SUPPLEMENTARY_DEADLINE.getTime() ? "Supplementary Details Deadline Closed" : loading ? "Saving..." : "Save Event Details"}
                   </button>
                 </form>
               )}
