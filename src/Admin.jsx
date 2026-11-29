@@ -550,21 +550,23 @@ const resetPassword = async () => {
             type="button"
             onClick={() => setShowStudentRegistrations((open) => !open)}
             aria-expanded={showStudentRegistrations}
-            className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition hover:bg-[#fcfaf5] sm:px-6"
+            className="flex w-full items-center justify-between gap-4 bg-[#173d32] px-5 py-5 text-left transition hover:bg-[#205747] sm:px-6"
           >
             <span className="min-w-0">
-              <span className="block text-[10px] font-black uppercase tracking-[0.18em] text-[#98743c]">Registration Overview</span>
-              <span className="mt-1 block text-lg font-black text-[#173d32] sm:text-xl">Student Registrations</span>
-              <span className="mt-1 block text-xs text-[#756b59]">
+              <span className="block text-[10px] font-black uppercase tracking-[0.18em] text-[#E7C98F]">Registration Overview</span>
+              <span className="mt-1 block text-lg font-black text-white sm:text-xl">Student Registrations</span>
+              <span className="mt-1 block text-xs text-[#DCE9E2]">
                 {rows.length} {rows.length === 1 ? "student registered" : "students registered"}
                 {loading ? " · Updating..." : ""}
               </span>
             </span>
-            <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition ${
-              showStudentRegistrations ? "bg-[#173d32] text-white" : "bg-[#f3eddf] text-[#806d50]"
-            }`}>
-              <span className="text-xl leading-none">{showStudentRegistrations ? "−" : "+"}</span>
-            </span>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f3eddf] text-[#173d32] shadow-sm">
+  <span
+    className={`h-2.5 w-2.5 border-b-2 border-r-2 border-current transition-transform duration-300 ${
+      showStudentRegistrations ? "rotate-[225deg]" : "rotate-45"
+    }`}
+  />
+</span>
           </button>
 
           {showStudentRegistrations && (
