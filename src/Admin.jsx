@@ -117,6 +117,8 @@ export default function Admin({ onBack }) {
   const [savingResult, setSavingResult] = useState("");
   const [resultMessage, setResultMessage] = useState("");
   const [selectedStudent, setSelectedStudent] = useState(null);
+  const [expandedResult, setExpandedResult] = useState("");
+  const [showStudentRegistrations, setShowStudentRegistrations] = useState(false);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
@@ -495,263 +497,391 @@ const resetPassword = async () => {
           </p>
         )}
 
-        <section className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="rounded-2xl border border-[#e0d6c3] bg-white p-5 shadow-sm">
-            <p className="text-sm font-semibold text-[#756b59]">Total Registrations</p>
-            <p className="mt-2 text-4xl font-black">{rows.length}</p>
+        <section className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="group relative overflow-hidden rounded-2xl border border-[#d9c9a8] bg-gradient-to-br from-white to-[#f8f1df] p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+            <div className="flex items-center justify-between">
+              <p className="text-[10px] font-black uppercase tracking-[0.15em] text-[#806d50]">Total Registrations</p>
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#173d32] text-lg text-white">♙</span>
+            </div>
+            <p className="mt-3 text-4xl font-black tracking-tight text-[#173d32]">{rows.length}</p>
+            <p className="mt-1 text-[10px] font-medium text-[#8a806e]">Registered participants</p>
           </div>
-          {eventCounts.map(({ event, count }) => (
-            <div key={event} className="rounded-2xl border border-[#e0d6c3] bg-white p-5 shadow-sm">
-              <p className="text-xs font-bold leading-relaxed text-[#756b59]">{event}</p>
-              <p className="mt-2 text-3xl font-black">{count}</p>
+          {eventCounts.map(({ event, count }, index) => (
+            <div key={event} className="group rounded-2xl border border-[#e7dfd0] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#cbb47f] hover:shadow-md">
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-[10px] font-black uppercase leading-relaxed tracking-wide text-[#806d50]">{event}</p>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#f5efdf] text-[10px] font-black text-[#98743c]">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+              </div>
+              <p className="mt-3 text-3xl font-black tracking-tight text-[#173d32]">{count}</p>
+              <p className="mt-1 text-[10px] font-medium text-[#8a806e]">Participants registered</p>
             </div>
           ))}
         </section>
-
         <section className="mt-4 grid gap-3 sm:grid-cols-3">
-          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
-            <p className="text-xs font-bold text-amber-800">Pending Paper Topics</p>
-            <p className="mt-1 text-3xl font-black text-amber-900">{pendingCounts.paper}</p>
-          </div>
-          <div className="rounded-2xl border border-orange-200 bg-orange-50 p-4">
-            <p className="text-xs font-bold text-orange-800">Pending Vlog Links</p>
-            <p className="mt-1 text-3xl font-black text-orange-900">{pendingCounts.vlog}</p>
-          </div>
-          <div className="rounded-2xl border border-[#e0d6c3] bg-white p-4">
-            <p className="text-xs font-bold text-[#756b59]">Students With Pending Details</p>
-            <p className="mt-1 text-3xl font-black text-[#173d32]">{pendingCounts.any}</p>
-          </div>
-        </section>
-
-        <section className="mt-6 rounded-2xl border border-[#e0d6c3] bg-white p-5 shadow-sm sm:p-6">
-          <div className="flex flex-col gap-3 lg:flex-row">
-            <input
-              className={`${inputClass} flex-1`}
-              placeholder="Search name, Registration ID, college, email or mobile..."
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-            <select
-              className={`${inputClass} lg:max-w-xs`}
-              value={eventFilter}
-              onChange={(event) => setEventFilter(event.target.value)}
-            >
-              <option>All Events</option>
-              {EVENT_OPTIONS.map((event) => <option key={event}>{event}</option>)}
-            </select>
-            <select
-              className={`${inputClass} lg:max-w-xs`}
-              value={detailsFilter}
-              onChange={(event) => setDetailsFilter(event.target.value)}
-            >
-              <option>All Details</option>
-              <option>Any Pending Details</option>
-              <option>Pending Paper Topic</option>
-              <option>Pending Vlog Link</option>
-            </select>
-            <button
-              onClick={() => exportCsv(filteredRows)}
-              disabled={!filteredRows.length}
-              className="rounded-xl bg-[#b58b43] px-5 py-3 text-sm font-bold text-[#173d32] transition hover:bg-[#c6a66b] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Export CSV
-            </button>
-            <button
-              type="button"
-              onClick={() => downloadRegistrationBackup(rows)}
-              disabled={!rows.length || user?.uid !== ADMIN_UID}
-              className="rounded-xl border border-[#205747] bg-[#edf4ef] px-5 py-3 text-sm font-bold text-[#173d32] transition hover:bg-[#dcebe1] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Download JSON Backup
-            </button>
-          </div>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#756b59]">
-            <span>Showing {filteredRows.length} of {rows.length} registrations · JSON backup includes all registrations, regardless of filters.</span>
-            <button
-              onClick={() => { setSearch(""); setEventFilter("All Events"); setDetailsFilter("All Details"); }}
-              className="font-bold text-[#98743c] underline"
-            >
-              Clear filters
-            </button>
-          </div>
-        </section>
-
-        <section className="mt-6 rounded-2xl border border-[#d9c9a8] bg-white p-5 shadow-sm sm:p-6">
-          <div className="mb-5 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+          <div className="flex items-center justify-between rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 to-white p-4 shadow-sm">
             <div>
-              <p className="text-[10px] font-black tracking-[0.2em] text-[#98743c]">FESTIVAL CONTROL</p>
-              <h2 className="mt-1 text-xl font-black text-[#173d32]">Results Management</h2>
-              <p className="mt-1 text-xs leading-5 text-[#756b59]">
-                Enter the First, Second and Third place winners for each competition. Leave a position blank until it is confirmed.
-              </p>
+              <p className="text-[10px] font-black uppercase tracking-wide text-amber-800">Pending Paper Topics</p>
+              <p className="mt-1 text-3xl font-black text-amber-900">{pendingCounts.paper}</p>
             </div>
-            <span className="w-fit rounded-full bg-[#f5eedc] px-3 py-1.5 text-[10px] font-bold text-[#806d50]">
-              {Object.keys(results).length} / {RESULT_EVENTS.length} competitions saved
-            </span>
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-lg">📄</span>
           </div>
 
-          {resultMessage && (
-            <p role="status" className="mb-4 rounded-xl border border-[#e5dcc9] bg-[#faf8f1] p-3 text-xs font-semibold text-[#29483c]">
-              {resultMessage}
-            </p>
-          )}
+          <div className="flex items-center justify-between rounded-2xl border border-orange-200 bg-gradient-to-br from-orange-50 to-white p-4 shadow-sm">
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-wide text-orange-800">Pending Vlog Links</p>
+              <p className="mt-1 text-3xl font-black text-orange-900">{pendingCounts.vlog}</p>
+            </div>
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-100 text-lg">🎬</span>
+          </div>
 
-          <div className="grid gap-4 lg:grid-cols-2">
-            {RESULT_EVENTS.map((event) => {
-              const draft = resultDrafts[event.id] || EMPTY_RESULT;
-              const isSaved = Boolean(results[event.id]);
-              return (
-                <article key={event.id} className="overflow-hidden rounded-2xl border border-[#e5dcc9]">
-                  <div className="bg-gradient-to-r from-[#205747] to-[#10392f] px-4 py-3 text-white">
-                    <p className="text-[9px] font-black tracking-[0.18em] text-[#e5c98f]">COMPETITION</p>
-                    <h3 className="mt-1 text-xs font-black leading-5 sm:text-sm">{event.title}</h3>
-                  </div>
-                  <div className="space-y-4 p-4">
-                    {[
-                      { key: "first", label: "First Prize" },
-                      { key: "second", label: "Second Prize" },
-                      { key: "third", label: "Third Prize" },
-                    ].map((place) => (
-                      <div key={place.key} className="rounded-xl bg-[#faf8f1] p-3">
-                        <p className="mb-2 text-[10px] font-black uppercase tracking-wide text-[#98743c]">{place.label}</p>
-                        <div className="grid gap-2 sm:grid-cols-2">
-                          <input
-                            className={inputClass}
-                            placeholder="Winner name"
-                            value={draft[place.key]?.name || ""}
-                            onChange={(e) => updateResultDraft(event.id, place.key, "name", e.target.value)}
-                          />
-                          <input
-                            className={inputClass}
-                            placeholder="College"
-                            value={draft[place.key]?.college || ""}
-                            onChange={(e) => updateResultDraft(event.id, place.key, "college", e.target.value)}
-                          />
-                        </div>
-                      </div>
-                    ))}
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className={`text-[10px] font-bold ${isSaved && results[event.id]?.published !== false ? "text-emerald-700" : "text-[#756b59]"}`}>
-                        {isSaved ? (results[event.id]?.published === false ? "Saved · Unpublished" : "Published publicly") : "Not published yet"}
-                      </span>
-                      <div className="flex flex-wrap gap-2">
-                        {isSaved && results[event.id]?.published !== false && (
-                          <button
-                            type="button"
-                            onClick={() => unpublishEventResult(event)}
-                            disabled={savingResult === event.id}
-                            className="rounded-xl border border-[#b58b43] px-3 py-2.5 text-xs font-bold text-[#80612f] hover:bg-[#faf4e6] disabled:opacity-50"
-                          >
-                            Unpublish
-                          </button>
-                        )}
-                        {isSaved && (
-                          <button
-                            type="button"
-                            onClick={() => deleteEventResult(event)}
-                            disabled={savingResult === event.id}
-                            className="rounded-xl border border-red-200 px-3 py-2.5 text-xs font-bold text-red-700 hover:bg-red-50 disabled:opacity-50"
-                          >
-                            Delete
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => saveEventResult(event)}
-                          disabled={savingResult === event.id}
-                          className="rounded-xl bg-[#b58b43] px-4 py-2.5 text-xs font-black text-[#173d32] transition hover:bg-[#c6a66b] disabled:opacity-50"
-                        >
-                          {savingResult === event.id ? "Saving..." : isSaved && results[event.id]?.published === false ? "Update & Publish" : "Save & Publish"}
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
+          <div className="flex items-center justify-between rounded-2xl border border-[#d9c9a8] bg-gradient-to-br from-[#fffdf8] to-[#f7f0df] p-4 shadow-sm">
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-wide text-[#806d50]">Students With Pending Details</p>
+              <p className="mt-1 text-3xl font-black text-[#173d32]">{pendingCounts.any}</p>
+            </div>
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#eee4ce] text-lg">⌛</span>
           </div>
         </section>
 
         <section className="mt-6 overflow-hidden rounded-2xl border border-[#e0d6c3] bg-white shadow-sm">
-          <div className="flex items-center justify-between border-b border-[#e7dfd0] px-5 py-4">
-            <h2 className="text-lg font-black">Student Registrations</h2>
-            {loading && <span className="text-xs font-semibold text-[#98743c]">Loading...</span>}
-          </div>
+          <button
+            type="button"
+            onClick={() => setShowStudentRegistrations((open) => !open)}
+            aria-expanded={showStudentRegistrations}
+            className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition hover:bg-[#fcfaf5] sm:px-6"
+          >
+            <span className="min-w-0">
+              <span className="block text-[10px] font-black uppercase tracking-[0.18em] text-[#98743c]">Registration Overview</span>
+              <span className="mt-1 block text-lg font-black text-[#173d32] sm:text-xl">Student Registrations</span>
+              <span className="mt-1 block text-xs text-[#756b59]">
+                {rows.length} {rows.length === 1 ? "student registered" : "students registered"}
+                {loading ? " · Updating..." : ""}
+              </span>
+            </span>
+            <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition ${
+              showStudentRegistrations ? "bg-[#173d32] text-white" : "bg-[#f3eddf] text-[#806d50]"
+            }`}>
+              <span className="text-xl leading-none">{showStudentRegistrations ? "−" : "+"}</span>
+            </span>
+          </button>
 
-          {loading && rows.length === 0 ? (
-            <p className="p-8 text-center text-sm text-[#756b59]">Fetching registrations...</p>
-          ) : filteredRows.length === 0 ? (
-            <p className="p-8 text-center text-sm text-[#756b59]">No registrations found.</p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[1050px] border-collapse text-left text-sm">
-                <thead className="bg-[#f4f0e6] text-xs uppercase tracking-wide text-[#756b59]">
-                  <tr>
-                    <th className="px-4 py-3">Registration ID</th>
-                    <th className="px-4 py-3">Student</th>
-                    <th className="px-4 py-3">College / University</th>
-                    <th className="px-4 py-3">Course / Year</th>
-                    <th className="px-4 py-3">Mobile / Email</th>
-                    <th className="px-4 py-3">Events & Details</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredRows.map((row) => (
-                    <tr key={row.id} className="border-t border-[#eee8dc] align-top hover:bg-[#fcfaf5]">
-                      <td className="whitespace-nowrap px-4 py-4 font-bold text-[#98743c]">
-                        {row.registrationId || "—"}
-                      </td>
-                      <td className="px-4 py-4">
-                        <p className="font-bold">{row.name || "—"}</p>
-                        <p className="mt-1 text-xs text-[#8a806e]">{row.department || ""}</p>
-                        <button
-                          type="button"
-                          onClick={() => setSelectedStudent(row)}
-                          className="mt-2 rounded-lg border border-[#b58b43] px-3 py-1.5 text-[11px] font-bold text-[#80612f] transition hover:bg-[#faf4e6]"
-                        >
-                          View Details
-                        </button>
-                      </td>
-                      <td className="px-4 py-4">
-                        <p className="font-semibold">{row.college || "—"}</p>
-                        <p className="mt-1 text-xs text-[#8a806e]">{row.university || ""}</p>
-                      </td>
-                      <td className="px-4 py-4">
-                        <p>{row.course || "—"}</p>
-                        <p className="mt-1 text-xs text-[#8a806e]">{row.year || ""}</p>
-                      </td>
-                      <td className="px-4 py-4">
-                        <p>{row.mobile || "—"}</p>
-                        <p className="mt-1 text-xs text-[#8a806e]">{row.email || ""}</p>
-                      </td>
-                      <td className="max-w-sm px-4 py-4">
-                        <div className="flex flex-wrap gap-1.5">
-                          {(row.events || []).map((event) => (
-                            <span key={event} className="rounded-full bg-[#eee9dc] px-2.5 py-1 text-[10px] font-bold text-[#29483c]">
-                              {event}
-                            </span>
-                          ))}
-                        </div>
-                        {getPendingDetails(row).paper && (
-                          <p className="mt-2 inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold text-amber-800">Paper Topic Pending</p>
-                        )}
-                        {getPendingDetails(row).vlog && (
-                          <p className="mt-2 inline-flex rounded-full bg-orange-100 px-2.5 py-1 text-[10px] font-bold text-orange-800">Vlog Link Pending</p>
-                        )}
-                        {row.paperTopic && <p className="mt-2 text-xs"><b>Paper:</b> {row.paperTopic}</p>}
-                        {row.vlogLink && <p className="mt-2 break-all text-xs"><b>Vlog:</b> <a className="text-blue-700 underline" href={row.vlogLink} target="_blank" rel="noreferrer">Open link</a></p>}
-                        {row.quizTeam && <div className="mt-2 text-xs leading-5">
-                          <p><b>Quiz Team:</b> {row.quizTeam.teamName}</p>
-                          <p><b>Member 2:</b> {row.quizTeam.member2Name} · {row.quizTeam.member2Mobile}</p>
-                          {row.quizTeam.member2UniqueId && <p><b>Unique ID:</b> {row.quizTeam.member2UniqueId}</p>}
-                        </div>}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+          {showStudentRegistrations && (
+            <div className="border-t border-[#e7dfd0] p-3 sm:p-5">
+              <section className="rounded-2xl border border-[#e0d6c3] bg-white p-4 shadow-sm sm:p-6">
+                <div className="grid gap-3 lg:grid-cols-[minmax(220px,1.3fr)_minmax(180px,1fr)_minmax(180px,1fr)_auto_auto]">
+                  <input
+                    className={inputClass}
+                    placeholder="Search name, Registration ID, college, email or mobile..."
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                  />
+                  <select
+                    className={inputClass}
+                    value={eventFilter}
+                    onChange={(event) => setEventFilter(event.target.value)}
+                  >
+                    <option>All Events</option>
+                    {EVENT_OPTIONS.map((event) => <option key={event}>{event}</option>)}
+                  </select>
+                  <select
+                    className={inputClass}
+                    value={detailsFilter}
+                    onChange={(event) => setDetailsFilter(event.target.value)}
+                  >
+                    <option>All Details</option>
+                    <option>Any Pending Details</option>
+                    <option>Pending Paper Topic</option>
+                    <option>Pending Vlog Link</option>
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => exportCsv(filteredRows)}
+                    disabled={!filteredRows.length}
+                    className="w-full rounded-xl bg-[#b58b43] px-5 py-3 text-sm font-bold text-[#173d32] transition hover:bg-[#c6a66b] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    Export CSV
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => downloadRegistrationBackup(rows)}
+                    disabled={!rows.length || user?.uid !== ADMIN_UID}
+                    className="w-full rounded-xl border border-[#205747] bg-[#edf4ef] px-5 py-3 text-sm font-bold text-[#173d32] transition hover:bg-[#dcebe1] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    Download JSON Backup
+                  </button>
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#756b59]">
+                  <span>Showing {filteredRows.length} of {rows.length} registrations · JSON backup includes all registrations, regardless of filters.</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearch("");
+                      setEventFilter("All Events");
+                      setDetailsFilter("All Details");
+                    }}
+                    className="font-bold text-[#98743c] underline"
+                  >
+                    Clear filters
+                  </button>
+                </div>
+              </section>
+
+              <div className="mt-4 overflow-hidden rounded-2xl border border-[#e0d6c3] bg-white">
+                {loading && rows.length === 0 ? (
+                  <p className="p-8 text-center text-sm text-[#756b59]">Fetching registrations...</p>
+                ) : filteredRows.length === 0 ? (
+                  <p className="p-8 text-center text-sm text-[#756b59]">No registrations found.</p>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[1050px] border-collapse text-left text-sm">
+                      <thead className="bg-[#f4f0e6] text-xs uppercase tracking-wide text-[#756b59]">
+                        <tr>
+                          <th className="px-4 py-3">Registration ID</th>
+                          <th className="px-4 py-3">Student</th>
+                          <th className="px-4 py-3">College / University</th>
+                          <th className="px-4 py-3">Course / Year</th>
+                          <th className="px-4 py-3">Mobile / Email</th>
+                          <th className="px-4 py-3">Events & Details</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredRows.map((row) => (
+                          <tr key={row.id} className="border-t border-[#eee8dc] align-top hover:bg-[#fcfaf5]">
+                            <td className="whitespace-nowrap px-4 py-4 font-bold text-[#98743c]">
+                              {row.registrationId || "—"}
+                            </td>
+                            <td className="px-4 py-4">
+                              <p className="font-bold">{row.name || "—"}</p>
+                              <p className="mt-1 text-xs text-[#8a806e]">{row.department || ""}</p>
+                              <button
+                                type="button"
+                                onClick={() => setSelectedStudent(row)}
+                                className="mt-2 rounded-lg border border-[#b58b43] px-3 py-1.5 text-[11px] font-bold text-[#80612f] transition hover:bg-[#faf4e6]"
+                              >
+                                View Details
+                              </button>
+                            </td>
+                            <td className="px-4 py-4">
+                              <p className="font-semibold">{row.college || "—"}</p>
+                              <p className="mt-1 text-xs text-[#8a806e]">{row.university || ""}</p>
+                            </td>
+                            <td className="px-4 py-4">
+                              <p>{row.course || "—"}</p>
+                              <p className="mt-1 text-xs text-[#8a806e]">{row.year || ""}</p>
+                            </td>
+                            <td className="px-4 py-4">
+                              <p>{row.mobile || "—"}</p>
+                              <p className="mt-1 text-xs text-[#8a806e]">{row.email || ""}</p>
+                            </td>
+                            <td className="max-w-sm px-4 py-4">
+                              <div className="flex flex-wrap gap-1.5">
+                                {(row.events || []).map((event) => (
+                                  <span key={event} className="rounded-full bg-[#eee9dc] px-2.5 py-1 text-[10px] font-bold text-[#29483c]">
+                                    {event}
+                                  </span>
+                                ))}
+                              </div>
+                              {getPendingDetails(row).paper && (
+                                <p className="mt-2 inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold text-amber-800">Paper Topic Pending</p>
+                              )}
+                              {getPendingDetails(row).vlog && (
+                                <p className="mt-2 inline-flex rounded-full bg-orange-100 px-2.5 py-1 text-[10px] font-bold text-orange-800">Vlog Link Pending</p>
+                              )}
+                              {row.paperTopic && <p className="mt-2 text-xs"><b>Paper:</b> {row.paperTopic}</p>}
+                              {row.vlogLink && <p className="mt-2 break-all text-xs"><b>Vlog:</b> <a className="text-blue-700 underline" href={row.vlogLink} target="_blank" rel="noreferrer">Open link</a></p>}
+                              {row.quizTeam && (
+                                <div className="mt-2 text-xs leading-5">
+                                  <p><b>Quiz Team:</b> {row.quizTeam.teamName}</p>
+                                  <p><b>Member 2:</b> {row.quizTeam.member2Name} · {row.quizTeam.member2Mobile}</p>
+                                  {row.quizTeam.member2UniqueId && <p><b>Unique ID:</b> {row.quizTeam.member2UniqueId}</p>}
+                                </div>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
             </div>
           )}
+        </section>
+
+        <section className="mt-6 overflow-hidden rounded-3xl border border-[#d9c9a8] bg-[#fffefa] shadow-[0_12px_35px_rgba(23,61,50,0.08)]">
+          <div className="border-b border-[#245747] bg-gradient-to-br from-[#205747] via-[#174b3d] to-[#10392f] px-5 py-5 text-white sm:px-6">
+            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+              <div>
+                <p className="text-[10px] font-black tracking-[0.2em] text-[#e5c98f]">FESTIVAL CONTROL</p>
+                <h2 className="mt-1 text-xl font-black text-white sm:text-2xl">Results Management</h2>
+                <p className="mt-1 text-xs leading-5 text-white/75">
+                  Select a competition to add or update its winners.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <span className="rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-[10px] font-bold text-white">
+                  {Object.keys(results).length} / {RESULT_EVENTS.length} saved
+                </span>
+                <span className="rounded-full border border-emerald-300/40 bg-emerald-300/15 px-3 py-1.5 text-[10px] font-bold text-emerald-100">
+                  {RESULT_EVENTS.filter(({ id }) => results[id] && results[id]?.published !== false).length} published
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-4 sm:p-5">
+            {resultMessage && (
+              <p role="status" className="mb-4 rounded-xl border border-[#c9ddcf] bg-[#edf5ef] p-3 text-xs font-semibold text-[#245747]">
+                {resultMessage}
+              </p>
+            )}
+
+            <div className="space-y-2.5">
+              {RESULT_EVENTS.map((event, index) => {
+                const draft = resultDrafts[event.id] || EMPTY_RESULT;
+                const isSaved = Boolean(results[event.id]);
+                const isPublished = isSaved && results[event.id]?.published !== false;
+                const isExpanded = expandedResult === event.id;
+                const filledPlaces = ["first", "second", "third"].filter(
+                  (place) => String(draft[place]?.name || "").trim()
+                ).length;
+
+                return (
+                  <article
+                    key={event.id}
+                    className={`overflow-hidden rounded-2xl border transition ${
+                      isExpanded
+                        ? "border-[#b58b43] bg-white shadow-[0_8px_24px_rgba(23,61,50,0.09)]"
+                        : "border-[#e9e1d3] bg-white hover:border-[#cdb783] hover:shadow-sm"
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setExpandedResult(isExpanded ? "" : event.id)}
+                      aria-expanded={isExpanded}
+                      className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left sm:px-5"
+                    >
+                      <span className="flex min-w-0 items-center gap-3">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f5efdf] text-xs font-black text-[#98743c]">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-[9px] font-black tracking-[0.16em] text-[#98743c]">
+                            COMPETITION
+                          </span>
+                          <span className="mt-0.5 block text-xs font-black leading-5 text-[#173d32] sm:text-sm">
+                            {event.title}
+                          </span>
+                          <span className="mt-0.5 block text-[10px] text-[#8a806e]">
+                            {filledPlaces}/3 winner names entered
+                          </span>
+                        </span>
+                      </span>
+
+                      <span className="flex shrink-0 items-center gap-2">
+                        <span className={`hidden rounded-full px-2.5 py-1 text-[9px] font-black sm:inline-flex ${
+                          isPublished
+                            ? "bg-emerald-50 text-emerald-800"
+                            : isSaved
+                              ? "bg-amber-50 text-amber-800"
+                              : "bg-[#f3f0e9] text-[#756b59]"
+                        }`}>
+                          {isPublished ? "PUBLISHED" : isSaved ? "UNPUBLISHED" : "NOT PUBLISHED"}
+                        </span>
+                        <span className={`flex h-8 w-8 items-center justify-center rounded-full ${
+                          isExpanded ? "bg-[#173d32] text-white" : "bg-[#f5f1e8] text-[#806d50]"
+                        }`}>
+                          <span className="text-lg leading-none">{isExpanded ? "−" : "+"}</span>
+                        </span>
+                      </span>
+                    </button>
+
+                    {isExpanded && (
+                      <div className="border-t border-[#dce8de] bg-[#f1f6f1] px-3 py-4 sm:px-5">
+                        <div className="grid gap-3">
+                          {[
+                            { key: "first", label: "First Prize", number: "01" },
+                            { key: "second", label: "Second Prize", number: "02" },
+                            { key: "third", label: "Third Prize", number: "03" },
+                          ].map((place) => (
+                            <div key={place.key} className="rounded-xl border border-[#dce5d9] bg-white p-3 shadow-[0_2px_8px_rgba(23,61,50,0.035)]">
+                              <div className="mb-2 flex items-center gap-2">
+                                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#e4eddf] text-[9px] font-black text-[#245747]">
+                                  {place.number}
+                                </span>
+                                <p className="text-[10px] font-black uppercase tracking-wide text-[#245747]">
+                                  {place.label}
+                                </p>
+                              </div>
+                              <div className="grid gap-2 sm:grid-cols-2">
+                                <input
+                                  className={inputClass}
+                                  placeholder="Winner name"
+                                  value={draft[place.key]?.name || ""}
+                                  onChange={(e) => updateResultDraft(event.id, place.key, "name", e.target.value)}
+                                />
+                                <input
+                                  className={inputClass}
+                                  placeholder="College"
+                                  value={draft[place.key]?.college || ""}
+                                  onChange={(e) => updateResultDraft(event.id, place.key, "college", e.target.value)}
+                                />
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+
+                        <div className="mt-4 flex flex-col gap-3 border-t border-[#d5e2d4] pt-4 sm:flex-row sm:items-center sm:justify-between">
+                          <span className={`text-[10px] font-bold ${
+                            isPublished ? "text-emerald-700" : isSaved ? "text-amber-700" : "text-[#756b59]"
+                          }`}>
+                            {isPublished ? "✓ Results are visible publicly" : isSaved ? "Saved · currently unpublished" : "Not published yet"}
+                          </span>
+                          <div className="flex flex-wrap gap-2">
+                            {isSaved && isPublished && (
+                              <button
+                                type="button"
+                                onClick={() => unpublishEventResult(event)}
+                                disabled={savingResult === event.id}
+                                className="rounded-xl border border-[#b58b43] px-3 py-2.5 text-xs font-bold text-[#80612f] transition hover:bg-[#faf4e6] disabled:opacity-50"
+                              >
+                                Unpublish
+                              </button>
+                            )}
+                            {isSaved && (
+                              <button
+                                type="button"
+                                onClick={() => deleteEventResult(event)}
+                                disabled={savingResult === event.id}
+                                className="rounded-xl border border-red-200 px-3 py-2.5 text-xs font-bold text-red-700 transition hover:bg-red-50 disabled:opacity-50"
+                              >
+                                Delete
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => saveEventResult(event)}
+                              disabled={savingResult === event.id}
+                              className="rounded-xl bg-[#b58b43] px-4 py-2.5 text-xs font-black text-white shadow-sm transition hover:bg-[#a77b34] disabled:opacity-50"
+                            >
+                              {savingResult === event.id
+                                ? "Saving..."
+                                : isSaved && results[event.id]?.published === false
+                                  ? "Update & Publish"
+                                  : "Save & Publish"}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
+          </div>
         </section>
 
         {selectedStudent && (
