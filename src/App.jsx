@@ -610,28 +610,28 @@ className="absolute top-[27rem] -right-16 bottom-auto w-[100%] max-w-[900px] obj
           </div>
 
           {/* REGISTRATION DEADLINE */}
-          <div className="mb-6 px-1">
+<div className="mb-6 rounded-2xl border border-[#d9c9a8] bg-gradient-to-br from-[#fffdf7] via-[#fffaf0] to-[#f7f0df] px-4 py-4 shadow-[0_8px_24px_rgba(23,61,50,0.08)] sm:px-5 sm:py-5">
 
-            <p className="mb-1 flex items-center gap-2 text-[10px] font-bold uppercase tracking-wide">
-  <span className="animate-pulse text-[#b58b43] text-sm">
-  📢
-</span>
-  REGISTRATION DEADLINE EXTENDED UNTIL
-</p>
+  <p className="mb-3 flex items-center gap-2 rounded-xl border border-[#b58b43] bg-[#104536] px-3 py-3 text-[10px] font-bold uppercase tracking-[0.14em] text-white shadow-sm sm:text-xs">
+    <span className="animate-pulse text-sm">📢</span>
+    REGISTRATION DEADLINE EXTENDED UNTIL
+  </p>
 
-            {registrationOpen ? (
-              <p className="text-base font-black tracking-wide text-[#174b3d] sm:text-lg">
-                02 DECEMBER 2026
-                <span className="text-[#b58b43]"> | </span>
-                11:59 PM
-              </p>
-            ) : (
-              <p className="text-base font-black tracking-wide text-[#9c321b] sm:text-lg">
-                REGISTRATION CLOSED
-              </p>
-            )}
+  {registrationOpen ? (
+    <div className="px-1 py-1">
+      <p className="text-xl font-black leading-tight tracking-wide text-[#174b3d] sm:text-2xl">
+        02 DECEMBER 2026
+        <span className="text-[#b58b43]"> | </span>
+        11:59 PM
+      </p>
+    </div>
+  ) : (
+    <p className="px-1 py-1 text-base font-black tracking-wide text-[#9c321b] sm:text-lg">
+      REGISTRATION CLOSED
+    </p>
+  )}
 
-          </div>
+</div>
 
           {/* SUPPLEMENTARY DETAILS DEADLINE */}
           <div className="mb-6 rounded-xl border border-[#d9c9a8] bg-white/65 px-4 py-3 shadow-[0_6px_18px_rgba(23,61,50,0.045)]">
