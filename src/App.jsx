@@ -11,6 +11,9 @@ const REGISTRATION_DEADLINE = new Date(
 // Festival begins at 12:00 AM IST on December 8, 2026.
 const FESTIVAL_START = new Date("2026-12-08T00:00:00+05:30").getTime();
 
+// Festival ends at 12:00 AM IST on December 12, 2026.
+const FESTIVAL_END = new Date("2026-12-12T00:00:00+05:30").getTime();
+
 const actions = [
   {
     number: "01",
@@ -573,40 +576,69 @@ className="absolute top-[27rem] -right-16 bottom-auto w-[100%] max-w-[900px] obj
 
           {/* FESTIVAL COUNTDOWN */}
           <div className="mb-7 rounded-2xl border border-[#d9c9a8] bg-white/75 p-4 shadow-[0_10px_28px_rgba(23,61,50,0.07)] backdrop-blur-sm sm:p-5">
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#98743c] sm:text-xs">
-                FESTIVAL BEGINS IN
-              </p>
-              <span className="rounded-full border border-[#d9c9a8] bg-[#f8f4e9] px-2.5 py-1 text-[9px] font-bold tracking-wide text-[#765b32]">
-                08 DECEMBER 2026
-              </span>
-            </div>
-            {countdownDistance > 0 ? (
-              <div className="grid grid-cols-4 gap-2">
-                {[
-                  { value: countdownDays, label: "DAYS" },
-                  { value: countdownHours, label: "HOURS" },
-                  { value: countdownMinutes, label: "MINUTES" },
-                  { value: countdownSeconds, label: "SECONDS" },
-                ].map((item) => (
-                  <div key={item.label} className="rounded-xl border border-[#e8dfce] bg-[#fbfaf5] px-1 py-3 text-center">
-                    <p className="text-2xl font-black tabular-nums leading-none text-[#174b3d] sm:text-3xl">
-                      {String(item.value).padStart(2, "0")}
-                    </p>
-                    <p className="mt-2 text-[8px] font-extrabold tracking-[0.12em] text-[#98743c] sm:text-[9px]">
-                      {item.label}
-                    </p>
-                  </div>
-                ))}
+            {countdownNow < FESTIVAL_START ? (
+              <>
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#98743c] sm:text-xs">
+                    FESTIVAL BEGINS IN
+                  </p>
+                  <span className="rounded-full border border-[#d9c9a8] bg-[#f8f4e9] px-2.5 py-1 text-[9px] font-bold tracking-wide text-[#765b32]">
+                    08 DECEMBER 2026
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-4 gap-2">
+                  {[
+                    { value: countdownDays, label: "DAYS" },
+                    { value: countdownHours, label: "HOURS" },
+                    { value: countdownMinutes, label: "MINUTES" },
+                    { value: countdownSeconds, label: "SECONDS" },
+                  ].map((item) => (
+                    <div key={item.label} className="rounded-xl border border-[#e8dfce] bg-[#fbfaf5] px-1 py-3 text-center">
+                      <p className="text-2xl font-black tabular-nums leading-none text-[#174b3d] sm:text-3xl">
+                        {String(item.value).padStart(2, "0")}
+                      </p>
+                      <p className="mt-2 text-[8px] font-extrabold tracking-[0.12em] text-[#98743c] sm:text-[9px]">
+                        {item.label}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                <p className="mt-3 text-center text-[9px] font-medium tracking-wide text-[#806d50] sm:text-[10px]">
+                  MCC NAGAR, PULIKKAL · DECEMBER 8–11, 2026
+                </p>
+              </>
+            ) : countdownNow < FESTIVAL_END ? (
+              <div className="rounded-xl bg-[#173d32] px-3 py-7 text-center sm:px-5">
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <h2 className="text-lg font-black tracking-tight text-[#e7c98f] sm:text-xl">
+                    THE FESTIVAL HAS BEGUN!
+                  </h2>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold text-red-400">
+                    <span className="h-2 w-2 animate-pulse rounded-full bg-red-500" />
+                    LIVE
+                  </span>
+                </div>
+
+                <p className="mt-3 text-sm font-bold text-white sm:text-base">
+                  MCC LITERATURE FESTIVAL 2026
+                </p>
+
+                <p className="mt-3 text-xs font-bold text-white sm:text-sm">
+                  08 – 11 DECEMBER 2026 | MCC NAGAR, PULIKKAL
+                </p>
               </div>
             ) : (
-              <p className="py-3 text-center text-lg font-black tracking-wide text-[#174b3d]">
-                THE FESTIVAL HAS BEGUN!
-              </p>
+              <div className="rounded-xl bg-[#173d32] px-3 py-8 text-center sm:px-5">
+                <h2 className="text-lg font-black leading-relaxed tracking-tight text-[#e7c98f] sm:text-xl">
+                  THANK YOU FOR BEING PART OF
+                </h2>
+                <p className="mt-2 text-base font-black text-white sm:text-lg">
+                  MCC LITERATURE FESTIVAL 2026
+                </p>
+              </div>
             )}
-            <p className="mt-3 text-center text-[9px] font-medium tracking-wide text-[#806d50] sm:text-[10px]">
-              MCC NAGAR, PULIKKAL · DECEMBER 8–11, 2026
-            </p>
           </div>
 
           {/* REGISTRATION DEADLINE */}
