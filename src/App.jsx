@@ -680,7 +680,14 @@ className="absolute top-[27rem] -right-16 bottom-auto w-[100%] max-w-[900px] obj
 
             {actions.map((action, index) => {
               const isRegistration = action.theme === "register";
-              const isClosed = isRegistration && !registrationOpen;
+              // Keep the card active after the deadline so existing participants can log in.
+              const isClosed = false;
+              const cardTitle =
+                isRegistration && !registrationOpen ? "Participant Login" : action.title;
+              const cardSubtitle =
+                isRegistration && !registrationOpen
+                  ? "Log in to submit your Paper Topic or Vlog Link"
+                  : action.subtitle;
 
               return (
                 <div
@@ -758,15 +765,11 @@ className="absolute top-[27rem] -right-16 bottom-auto w-[100%] max-w-[900px] obj
                       </p>
 
                       <h3 className="text-base font-bold tracking-tight sm:text-lg">
-                        {isClosed
-                          ? "Registration Closed"
-                          : action.title}
+                        {cardTitle}
                       </h3>
 
                       <p className="mt-1 text-xs opacity-70">
-                        {isClosed
-                          ? "Registration deadline has passed"
-                          : action.subtitle}
+                        {cardSubtitle}
                       </p>
 
                     </div>

@@ -44,13 +44,24 @@ export default function Registration() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
-  const [mode, setMode] = useState("signup");
+  const [mode, setMode] = useState(() =>
+    Date.now() >= DEADLINE.getTime() ? "login" : "signup"
+  );
+  const registrationClosed = Date.now() >= DEADLINE.getTime();
   const [showPassword, setShowPassword] = useState(false);
   const [registered, setRegistered] = useState(false);
   const [editProfileMode, setEditProfileMode] = useState(false);
   const [registrationId, setRegistrationId] = useState("");
   const [account, setAccount] = useState({ name: "", mobile: "", email: "", password: "" });
   const [profile, setProfile] = useState(EMPTY_PROFILE);
+  const [eventDetailsSaved, setEventDetailsSaved] = useState(false);
+
+  useEffect(() => {
+    if (registrationClosed) {
+      setMode("login");
+      setMessage("");
+    }
+  }, [registrationClosed]);
 
   const quizSelected = profile.events.includes(QUIZ);
   const paperSelected = profile.events.includes("PAPER PRESENTATION (ARABIC)");
@@ -95,7 +106,10 @@ export default function Registration() {
   }, []);
 
   const updateAccount = (field, value) => setAccount((previous) => ({ ...previous, [field]: value }));
-  const updateProfile = (field, value) => setProfile((previous) => ({ ...previous, [field]: value }));
+  const updateProfile = (field, value) => {
+    setEventDetailsSaved(false);
+    setProfile((previous) => ({ ...previous, [field]: value }));
+  };
   const updateDeclaration = (key, checked) => setProfile((previous) => ({
     ...previous, declarations: { ...previous.declarations, [key]: checked },
   }));
@@ -304,6 +318,7 @@ const resetPassword = async () => {
   const saveEventDetails = async (e) => {
     e.preventDefault();
     setMessage("");
+    setEventDetailsSaved(false);
     if (!user || !registered) return;
     if (Date.now() >= SUPPLEMENTARY_DEADLINE.getTime()) {
       setMessage("The supplementary details deadline has passed. Paper topics and Vlog links can no longer be changed.");
@@ -341,7 +356,8 @@ const resetPassword = async () => {
     setLoading(true);
     try {
       await updateDoc(doc(db, "registrations", user.uid), updates);
-      setMessage("Your event details have been saved successfully.");
+      setEventDetailsSaved(true);
+      setMessage("");
     } catch (error) {
       setMessage("Could not save event details. " + (error?.message || "Please try again."));
     } finally {
@@ -418,18 +434,20 @@ const resetPassword = async () => {
             </div>
 
             <div className="p-5 sm:p-7 lg:flex lg:min-h-[650px] lg:flex-col lg:justify-center lg:px-12 lg:py-12">
-              <div className="mb-6 grid grid-cols-2 rounded-xl bg-[#f2eee4] p-1">
-                <button
-                  type="button"
-                  onClick={() => { setMode("signup"); setMessage(""); }}
-                  className={`rounded-lg px-3 py-3 text-xs font-extrabold transition sm:text-sm ${
-                    mode === "signup"
-                      ? "bg-[#173d32] text-white shadow-md"
-                      : "text-[#6f6758] hover:text-[#173d32]"
-                  }`}
-                >
-                  Create Account
-                </button>
+              <div className={`mb-6 grid ${registrationClosed ? "grid-cols-1" : "grid-cols-2"} rounded-xl bg-[#f2eee4] p-1`}>
+                {!registrationClosed && (
+                  <button
+                    type="button"
+                    onClick={() => { setMode("signup"); setMessage(""); }}
+                    className={`rounded-lg px-3 py-3 text-xs font-extrabold transition sm:text-sm ${
+                      mode === "signup"
+                        ? "bg-[#173d32] text-white shadow-md"
+                        : "text-[#6f6758] hover:text-[#173d32]"
+                    }`}
+                  >
+                    Create Account
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => { setMode("login"); setMessage(""); }}
@@ -596,6 +614,15 @@ const resetPassword = async () => {
                   <button type="submit" disabled={loading || Date.now() >= SUPPLEMENTARY_DEADLINE.getTime()} className="w-full rounded-xl bg-gradient-to-r from-[#173d32] to-[#205747] px-5 py-3.5 text-sm font-extrabold text-white shadow-lg transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50">
                     {Date.now() >= SUPPLEMENTARY_DEADLINE.getTime() ? "Supplementary Details Deadline Closed" : loading ? "Saving..." : "Save Event Details"}
                   </button>
+                  {eventDetailsSaved && (
+                    <div role="status" aria-live="polite" className="flex items-start gap-3 rounded-xl border border-[#b9d7c1] bg-[#edf7ef] px-4 py-3 text-sm text-[#245846]">
+                      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#d8eddd] text-sm font-black text-[#245846]">✓</span>
+                      <div>
+                        <p className="font-extrabold">Event Details Saved Successfully!</p>
+                        <p className="mt-0.5 text-xs leading-5 text-[#416b53]">Your Paper Presentation Topic / Vlog Link has been saved successfully.</p>
+                      </div>
+                    </div>
+                  )}
                 </form>
               )}
 
