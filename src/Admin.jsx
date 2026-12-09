@@ -41,9 +41,9 @@ const RESULT_EVENTS = [
 ];
 
 const EMPTY_RESULT = {
-  first: { name: "", college: "" },
-  second: { name: "", college: "" },
-  third: { name: "", college: "" },
+  first: { name: "", secondName: "", college: "" },
+  second: { name: "", secondName: "", college: "" },
+  third: { name: "", secondName: "", college: "" },
 };
 
 function csvCell(value) {
@@ -246,6 +246,9 @@ const saveEventResult = async (event) => {
   const draft = resultDrafts[event.id] || EMPTY_RESULT;
   const cleanPlace = (place) => ({
     name: String(draft[place]?.name || "").trim(),
+    ...(event.id === "quiz"
+      ? { secondName: String(draft[place]?.secondName || "").trim() }
+      : {}),
     college: String(draft[place]?.college || "").trim(),
   });
 
@@ -545,7 +548,7 @@ const resetPassword = async () => {
           </div>
         </section>
 
-        <section className="mt-6 overflow-hidden rounded-2xl border border-[#e0d6c3] bg-white shadow-sm">
+        <section className="mt-6 overflow-hidden rounded-2xl border border-[#173d32] bg-[#f8f3e8] shadow-md">
           <button
             type="button"
             onClick={() => setShowStudentRegistrations((open) => !open)}
@@ -553,24 +556,20 @@ const resetPassword = async () => {
             className="flex w-full items-center justify-between gap-4 bg-[#173d32] px-5 py-5 text-left transition hover:bg-[#205747] sm:px-6"
           >
             <span className="min-w-0">
-              <span className="block text-[10px] font-black uppercase tracking-[0.18em] text-[#E7C98F]">Registration Overview</span>
+              <span className="block text-[10px] font-black uppercase tracking-[0.18em] text-[#e5c98f]">Registration Overview</span>
               <span className="mt-1 block text-lg font-black text-white sm:text-xl">Student Registrations</span>
-              <span className="mt-1 block text-xs text-[#DCE9E2]">
+              <span className="mt-1 block text-xs text-[#e6eee9]">
                 {rows.length} {rows.length === 1 ? "student registered" : "students registered"}
                 {loading ? " · Updating..." : ""}
               </span>
             </span>
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f3eddf] text-[#173d32] shadow-sm">
-  <span
-    className={`h-2.5 w-2.5 border-b-2 border-r-2 border-current transition-transform duration-300 ${
-      showStudentRegistrations ? "rotate-[225deg]" : "rotate-45"
-    }`}
-  />
-</span>
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#e8d5a9] text-[#173d32] shadow-sm transition hover:bg-[#f0dfb8]">
+              <span className="text-xl font-bold leading-none">{showStudentRegistrations ? "−" : "+"}</span>
+            </span>
           </button>
 
           {showStudentRegistrations && (
-            <div className="border-t border-[#e7dfd0] p-3 sm:p-5">
+            <div className="border-t border-[#d9c9a8] bg-[#f8f3e8] p-3 sm:p-5">
               <section className="rounded-2xl border border-[#e0d6c3] bg-white p-4 shadow-sm sm:p-6">
                 <div className="grid gap-3 lg:grid-cols-[minmax(220px,1.3fr)_minmax(180px,1fr)_minmax(180px,1fr)_auto_auto]">
                   <input
@@ -747,9 +746,13 @@ const resetPassword = async () => {
                 const isSaved = Boolean(results[event.id]);
                 const isPublished = isSaved && results[event.id]?.published !== false;
                 const isExpanded = expandedResult === event.id;
-                const filledPlaces = ["first", "second", "third"].filter(
-                  (place) => String(draft[place]?.name || "").trim()
-                ).length;
+                const filledPlaces = ["first", "second", "third"].filter((place) => {
+                  const hasFirstName = String(draft[place]?.name || "").trim();
+                  const hasSecondName = event.id === "quiz"
+                    ? String(draft[place]?.secondName || "").trim()
+                    : false;
+                  return hasFirstName || hasSecondName;
+                }).length;
 
                 return (
                   <article
@@ -778,7 +781,7 @@ const resetPassword = async () => {
                             {event.title}
                           </span>
                           <span className="mt-0.5 block text-[10px] text-[#8a806e]">
-                            {filledPlaces}/3 winner names entered
+                            {filledPlaces}/3 prize positions filled
                           </span>
                         </span>
                       </span>
@@ -818,20 +821,43 @@ const resetPassword = async () => {
                                   {place.label}
                                 </p>
                               </div>
-                              <div className="grid gap-2 sm:grid-cols-2">
-                                <input
-                                  className={inputClass}
-                                  placeholder="Winner name"
-                                  value={draft[place.key]?.name || ""}
-                                  onChange={(e) => updateResultDraft(event.id, place.key, "name", e.target.value)}
-                                />
-                                <input
-                                  className={inputClass}
-                                  placeholder="College"
-                                  value={draft[place.key]?.college || ""}
-                                  onChange={(e) => updateResultDraft(event.id, place.key, "college", e.target.value)}
-                                />
-                              </div>
+                              {event.id === "quiz" ? (
+                                <div className="grid gap-2 sm:grid-cols-2">
+                                  <input
+                                    className={inputClass}
+                                    placeholder="Winner 1 name"
+                                    value={draft[place.key]?.name || ""}
+                                    onChange={(e) => updateResultDraft(event.id, place.key, "name", e.target.value)}
+                                  />
+                                  <input
+                                    className={inputClass}
+                                    placeholder="Winner 2 name"
+                                    value={draft[place.key]?.secondName || ""}
+                                    onChange={(e) => updateResultDraft(event.id, place.key, "secondName", e.target.value)}
+                                  />
+                                  <input
+                                    className={inputClass + " sm:col-span-2"}
+                                    placeholder="College (same for both winners)"
+                                    value={draft[place.key]?.college || ""}
+                                    onChange={(e) => updateResultDraft(event.id, place.key, "college", e.target.value)}
+                                  />
+                                </div>
+                              ) : (
+                                <div className="grid gap-2 sm:grid-cols-2">
+                                  <input
+                                    className={inputClass}
+                                    placeholder="Winner name"
+                                    value={draft[place.key]?.name || ""}
+                                    onChange={(e) => updateResultDraft(event.id, place.key, "name", e.target.value)}
+                                  />
+                                  <input
+                                    className={inputClass}
+                                    placeholder="College"
+                                    value={draft[place.key]?.college || ""}
+                                    onChange={(e) => updateResultDraft(event.id, place.key, "college", e.target.value)}
+                                  />
+                                </div>
+                              )}
                             </div>
                           ))}
                         </div>

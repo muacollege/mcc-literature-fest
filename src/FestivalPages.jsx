@@ -579,7 +579,7 @@ export function ResultsPage({ onBack }) {
   const publishedEvents = RESULT_EVENTS.filter((event) => {
     const result = results[event.id];
     return result && result.published !== false && ["first", "second", "third"].some(
-      (place) => result[place]?.name?.trim()
+      (place) => result[place]?.name?.trim() || (event.id === "quiz" && result[place]?.secondName?.trim())
     );
   });
 
@@ -634,54 +634,81 @@ export function ResultsPage({ onBack }) {
         )}
 
         {!loadingResults && !resultsError && publishedEvents.length > 0 && (
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            {publishedEvents.map((event) => {
-              const result = results[event.id];
-              return (
-                <article key={event.id} className="overflow-hidden rounded-3xl border border-[#dfd2b8] bg-[#fffefa] shadow-[0_10px_30px_rgba(23,61,50,0.07)]">
-                  <div className="flex items-center gap-4 bg-gradient-to-r from-[#205747] to-[#10392f] px-5 py-5 text-white sm:px-6">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#e5c98f]/30 bg-white/[0.08] text-2xl">
-                      {event.icon}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-[9px] font-black tracking-[0.2em] text-[#e5c98f]">OFFICIAL RESULTS</p>
-                      <h2 className="mt-1 text-sm font-black leading-snug sm:text-base">{event.title}</h2>
-                      <p className="mt-1 text-[10px] font-semibold text-white/65">{event.language}</p>
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-3 sm:p-5">
-                    {RESULT_PLACES.map((place) => {
-                      const winner = result[place.key];
-                      return (
-                        <div key={place.key} className={`rounded-2xl border p-4 text-center ${place.frame}`}>
-                          <span className={`mx-auto flex h-8 w-8 items-center justify-center rounded-full text-[10px] font-black text-white shadow-sm ${place.medal}`}>
-                            {place.rank}
-                          </span>
-                          <p className="mt-2 text-[8px] font-black tracking-[0.13em] text-[#806d50]">
-                            {place.label}
-                          </p>
-                          {winner?.name?.trim() ? (
-                            <>
-                              <p className="mt-2 break-words text-sm font-black leading-snug text-[#173d32]">
-                                {winner.name}
-                              </p>
-                              {winner.college?.trim() && (
-                                <p className="mt-1 break-words text-[10px] font-semibold leading-4 text-[#756b59]">
-                                  {winner.college}
-                                </p>
-                              )}
-                            </>
-                          ) : (
-                            <p className="mt-3 text-xs font-medium text-[#9b907d]">To be announced</p>
-                          )}
+          <>
+            <style>{`
+              @keyframes resultCardReveal { from { opacity: 0; transform: translateY(22px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+              @keyframes medalGlow { 0%, 100% { box-shadow: 0 0 0 4px rgba(199,164,93,.12), 0 5px 16px rgba(147,111,48,.16); } 50% { box-shadow: 0 0 0 7px rgba(199,164,93,.08), 0 5px 24px rgba(147,111,48,.28); } }
+              @keyframes goldSweep { 0% { transform: translateX(-160%) rotate(18deg); opacity: 0; } 18% { opacity: .45; } 55%, 100% { transform: translateX(260%) rotate(18deg); opacity: 0; } }
+              .result-event-reveal { animation: resultCardReveal .7s cubic-bezier(.2,.75,.25,1) both; }
+              .result-prize-card { transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease; }
+              .result-prize-card:hover { transform: translateY(-5px); box-shadow: 0 16px 30px rgba(23,61,50,.11); }
+              .result-first-card { z-index: 2; box-shadow: 0 14px 30px rgba(173,133,57,.19); border-width: 2px; }
+              .result-first-card:hover { box-shadow: 0 18px 34px rgba(173,133,57,.23); }
+              .result-first-medal { animation: medalGlow 3.2s ease-in-out infinite; }
+              @media (max-width: 639px) { .result-first-card, .result-first-card:hover { transform: none; } }
+              .result-gold-sweep { position: absolute; inset: -30% auto -30% -30%; width: 34%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); transform: translateX(-160%) rotate(18deg); animation: goldSweep 5.5s ease-in-out 1.2s infinite; pointer-events: none; }
+              @media (prefers-reduced-motion: reduce) { .result-event-reveal, .result-first-medal, .result-gold-sweep { animation: none !important; } .result-prize-card { transition: none !important; } .result-prize-card:hover { transform: none; } }
+            `}</style>
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              {publishedEvents.map((event, eventIndex) => {
+                const result = results[event.id];
+                return (
+                  <article key={event.id} style={{ animationDelay: `${eventIndex * 130}ms` }} className="result-event-reveal group overflow-hidden rounded-[1.8rem] border border-[#cdb783]/75 bg-[#fffefa] shadow-[0_14px_38px_rgba(23,61,50,0.08)]">
+                    <div className="relative isolate overflow-hidden bg-gradient-to-br from-[#245c49] via-[#174b3c] to-[#0e352c] px-5 py-5 text-white sm:px-6 sm:py-6">
+                      <div className="pointer-events-none absolute -right-12 -top-20 h-48 w-48 rounded-full border border-[#e7ce91]/10" />
+                      <div className="pointer-events-none absolute -right-5 -top-12 h-32 w-32 rounded-full border border-[#e7ce91]/15" />
+                      <div className="relative flex items-center gap-4">
+                        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[#e5c98f]/35 bg-white/[0.09] text-2xl shadow-inner shadow-white/10">{event.icon}</div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2"><span className="text-[9px] font-black tracking-[0.24em] text-[#e8ce91]">OFFICIAL RESULTS</span><span className="h-1 w-1 rounded-full bg-[#d8c18d]/70" /><span className="text-[9px] font-bold tracking-[0.16em] text-white/55">MCC 2026</span></div>
+                          <h2 className="mt-1.5 text-sm font-black leading-snug tracking-wide sm:text-base">{event.title}</h2>
+                          <p className="mt-1 text-[10px] font-semibold tracking-[0.12em] text-white/65">{event.language.toUpperCase()} CATEGORY</p>
                         </div>
-                      );
-                    })}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+                        <div className="hidden shrink-0 text-right sm:block"><span className="block text-[8px] font-bold tracking-[0.2em] text-[#e8ce91]/75">HONOURING</span><span className="mt-1 block text-lg text-[#e8ce91]">✦</span></div>
+                      </div>
+                    </div>
+                    <div className="relative bg-[radial-gradient(ellipse_at_top,rgba(226,211,174,.18),transparent_62%)] p-4 sm:p-5">
+                      <div className="grid grid-cols-1 items-center gap-3 sm:grid-cols-3 sm:items-end sm:gap-5">
+                        {["second", "first", "third"].map((placeKey, podiumIndex) => {
+                          const place = RESULT_PLACES.find((item) => item.key === placeKey);
+                          if (!place) return null;
+                          const winner = result[place.key];
+                          const hasWinner = winner?.name?.trim() || (event.id === "quiz" && winner?.secondName?.trim());
+                          const isFirst = place.key === "first";
+                          const podiumOrder = isFirst ? "order-1 sm:order-2" : place.key === "second" ? "order-2 sm:order-1" : "order-3";
+                          const podiumHeight = isFirst ? "sm:-translate-y-3 sm:scale-[1.035] sm:z-10" : "sm:translate-y-2";
+                          return (
+                            <div
+                              key={place.key}
+                              style={{ animationDelay: `${eventIndex * 130 + podiumIndex * 110 + 180}ms` }}
+                              className={`result-prize-card relative isolate overflow-hidden rounded-[1.4rem] border p-4 text-center ${place.frame} ${podiumOrder} ${podiumHeight} ${isFirst ? "result-first-card border-[#c5a35f]" : "shadow-[0_5px_16px_rgba(23,61,50,0.055)]"}`}
+                            >
+                              {isFirst && <span className="result-gold-sweep" />}
+                              <div className="relative z-10">
+                                <div className={`mx-auto flex h-12 w-12 items-center justify-center rounded-full border-2 border-white/65 text-sm font-black text-white ${place.medal} ${isFirst ? "result-first-medal" : "shadow-[0_4px_12px_rgba(0,0,0,.12)]"}`}>
+                                  {isFirst ? "🥇" : place.key === "second" ? "🥈" : "🥉"}
+                                </div>
+                                <p className={`mt-3 text-[8px] font-black tracking-[0.19em] ${isFirst ? "text-[#9b702e]" : "text-[#806d50]"}`}>{place.label}</p>
+                                <span className="mx-auto mt-2 block h-px w-8 bg-[#c8ad72]/70" />
+                                {hasWinner ? (
+                                  <div className="mt-3 space-y-1.5">
+                                    {winner?.name?.trim() && <p className="break-words text-sm font-black leading-snug text-[#173d32] sm:text-[13px]">{winner.name}</p>}
+                                    {event.id === "quiz" && winner?.secondName?.trim() && <p className="break-words text-sm font-black leading-snug text-[#173d32] sm:text-[13px]">{winner.secondName}</p>}
+                                    {winner.college?.trim() && <p className="mx-auto mt-2 max-w-full break-words rounded-full border border-[#cbb989]/45 bg-white/55 px-2.5 py-1.5 text-[9px] font-bold leading-4 text-[#756b59]">{winner.college}</p>}
+                                  </div>
+                                ) : <p className="mt-3 text-[10px] font-medium text-[#9b907d]">To be announced</p>}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                      <div className="mt-4 flex items-center justify-center gap-2"><span className="h-px w-6 bg-[#cbb47f]/70" /><span className="text-[8px] font-black tracking-[0.2em] text-[#9a8050]">CELEBRATING ACHIEVEMENT</span><span className="h-px w-6 bg-[#cbb47f]/70" /></div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </>
         )}
 
         <div className="mt-8 flex items-center justify-center gap-3 text-center">
