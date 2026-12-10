@@ -668,7 +668,7 @@ export function ResultsPage({ onBack }) {
                       </div>
                     </div>
                     <div className="relative bg-[radial-gradient(ellipse_at_top,rgba(226,211,174,.18),transparent_62%)] p-4 sm:p-5">
-                      <div className="grid grid-cols-1 items-center gap-3 sm:grid-cols-3 sm:items-end sm:gap-5">
+                      <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-3 sm:gap-5">
                         {["second", "first", "third"].map((placeKey, podiumIndex) => {
                           const place = RESULT_PLACES.find((item) => item.key === placeKey);
                           if (!place) return null;
@@ -676,12 +676,12 @@ export function ResultsPage({ onBack }) {
                           const hasWinner = winner?.name?.trim() || (event.id === "quiz" && winner?.secondName?.trim());
                           const isFirst = place.key === "first";
                           const podiumOrder = isFirst ? "order-1 sm:order-2" : place.key === "second" ? "order-2 sm:order-1" : "order-3";
-                          const podiumHeight = isFirst ? "sm:-translate-y-3 sm:scale-[1.035] sm:z-10" : "sm:translate-y-2";
+                          const podiumHeight = isFirst ? "sm:-translate-y-2 sm:z-10" : "";
                           return (
                             <div
                               key={place.key}
                               style={{ animationDelay: `${eventIndex * 130 + podiumIndex * 110 + 180}ms` }}
-                              className={`result-prize-card relative isolate overflow-hidden rounded-[1.4rem] border p-4 text-center ${place.frame} ${podiumOrder} ${podiumHeight} ${isFirst ? "result-first-card border-[#c5a35f]" : "shadow-[0_5px_16px_rgba(23,61,50,0.055)]"}`}
+                              className={`result-prize-card relative isolate flex min-h-[220px] h-full flex-col justify-center overflow-hidden rounded-[1.4rem] border p-4 text-center ${place.frame} ${podiumOrder} ${podiumHeight} ${isFirst ? "result-first-card border-[#c5a35f]" : "shadow-[0_5px_16px_rgba(23,61,50,0.055)]"}`}
                             >
                               {isFirst && <span className="result-gold-sweep" />}
                               <div className="relative z-10">
