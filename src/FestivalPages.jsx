@@ -681,22 +681,22 @@ export function ResultsPage({ onBack }) {
                             <div
                               key={place.key}
                               style={{ animationDelay: `${eventIndex * 130 + podiumIndex * 110 + 180}ms` }}
-                              className={`result-prize-card relative isolate flex min-h-[220px] h-full flex-col justify-center overflow-hidden rounded-[1.4rem] border p-4 text-center ${place.frame} ${podiumOrder} ${podiumHeight} ${isFirst ? "result-first-card border-[#c5a35f]" : "shadow-[0_5px_16px_rgba(23,61,50,0.055)]"}`}
+                              className={`result-prize-card relative isolate flex min-h-[104px] h-full flex-row items-center justify-start gap-3 overflow-hidden rounded-[1.15rem] border p-3 text-left ${place.frame} ${podiumOrder} ${podiumHeight} sm:min-h-[220px] sm:flex-col sm:justify-center sm:gap-0 sm:rounded-[1.4rem] sm:p-4 sm:text-center ${isFirst ? "result-first-card border-[#c5a35f]" : "shadow-[0_5px_16px_rgba(23,61,50,0.055)]"}`}
                             >
                               {isFirst && <span className="result-gold-sweep" />}
-                              <div className="relative z-10">
-                                <div className={`mx-auto flex h-12 w-12 items-center justify-center rounded-full border-2 border-white/65 text-sm font-black text-white ${place.medal} ${isFirst ? "result-first-medal" : "shadow-[0_4px_12px_rgba(0,0,0,.12)]"}`}>
-                                  {isFirst ? "🥇" : place.key === "second" ? "🥈" : "🥉"}
-                                </div>
-                                <p className={`mt-3 text-[8px] font-black tracking-[0.19em] ${isFirst ? "text-[#9b702e]" : "text-[#806d50]"}`}>{place.label}</p>
-                                <span className="mx-auto mt-2 block h-px w-8 bg-[#c8ad72]/70" />
+                              <div className={`relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-white/65 text-sm font-black text-white sm:mx-auto sm:h-12 sm:w-12 ${place.medal} ${isFirst ? "result-first-medal" : "shadow-[0_4px_12px_rgba(0,0,0,.12)]"}`}>
+                                {isFirst ? "🥇" : place.key === "second" ? "🥈" : "🥉"}
+                              </div>
+                              <div className="relative z-10 min-w-0 flex-1 sm:flex-none">
+                                <p className={`mt-0 text-[8px] font-black tracking-[0.19em] sm:mt-3 ${isFirst ? "text-[#9b702e]" : "text-[#806d50]"}`}>{place.label}</p>
+                                <span className="mt-1.5 hidden h-px w-8 bg-[#c8ad72]/70 sm:mx-auto sm:mt-2 sm:block" />
                                 {hasWinner ? (
-                                  <div className="mt-3 space-y-1.5">
-                                    {winner?.name?.trim() && <p className="break-words text-sm font-black leading-snug text-[#173d32] sm:text-[13px]">{winner.name}</p>}
-                                    {event.id === "quiz" && winner?.secondName?.trim() && <p className="break-words text-sm font-black leading-snug text-[#173d32] sm:text-[13px]">{winner.secondName}</p>}
-                                    {winner.college?.trim() && <p className="mx-auto mt-2 max-w-full break-words rounded-full border border-[#cbb989]/45 bg-white/55 px-2.5 py-1.5 text-[9px] font-bold leading-4 text-[#756b59]">{winner.college}</p>}
+                                  <div className="mt-1.5 space-y-1 sm:mt-3 sm:space-y-1.5">
+                                    {winner?.name?.trim() && <p className="break-words text-[13px] font-black leading-snug text-[#173d32] sm:text-[13px]">{winner.name}</p>}
+                                    {event.id === "quiz" && winner?.secondName?.trim() && <p className="break-words text-[13px] font-black leading-snug text-[#173d32] sm:text-[13px]">{winner.secondName}</p>}
+                                    {winner.college?.trim() && <p className="mt-1 inline-block max-w-full break-words rounded-lg border border-[#cbb989]/45 bg-white/55 px-2.5 py-1 text-[9px] font-bold leading-4 text-[#756b59] sm:mx-auto sm:mt-2 sm:rounded-full sm:px-2.5 sm:py-1.5">{winner.college}</p>}
                                   </div>
-                                ) : <p className="mt-3 text-[10px] font-medium text-[#9b907d]">To be announced</p>}
+                                ) : <p className="mt-1.5 text-[10px] font-medium text-[#9b907d] sm:mt-3">To be announced</p>}
                               </div>
                             </div>
                           );
